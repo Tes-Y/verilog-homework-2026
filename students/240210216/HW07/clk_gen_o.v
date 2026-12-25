@@ -1,47 +1,22 @@
-module clk_gen(clk);
+`timescale 10ms/10ms
+module clk_gen_o(zkb, zq, clk);
+		input [7:0] zkb;
+		input [7:0] zq;
 		output clk;
 		reg clk;
+		integer high;
+
 		initial
 		begin
 			clk = 0;
-			forever #10 clk = ~clk;
-		end
-endmodule
-
-module led_blink(clk, led_fast, led_slow);
-		input clk;
-		output led_fast, led_slow;
-		reg led_fast, led_slow;
-		reg [3:0] cnt_fast;
-		reg [5:0] cnt_slow;
-
-		initial
-		begin
-			cnt_fast = 0;
-			cnt_slow = 0;
-			led_fast = 0;
-			led_slow = 0;
 		end
 
-		always@(posedge clk)
+		always
 		begin
-			if (cnt_fast == 4'd4)
-			begin
-				cnt_fast <= 4'd0;
-				led_fast <= ~led_fast;
-			end
+			high = zq * zkb / 100;
+			if (clk == 1'b0)
+				#(zq - high) clk = 1'b1;
 			else
-				cnt_fast <= cnt_fast + 1;
-		end
-
-		always@(posedge clk)
-		begin
-			if (cnt_slow == 6'd49)
-			begin
-				cnt_slow <= 6'd0;
-				led_slow <= ~led_slow;
-			end
-			else
-				cnt_slow <= cnt_slow + 1;
+				#(high) clk = 1'b0;
 		end
 endmodule
